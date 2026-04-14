@@ -637,7 +637,7 @@ textarea.main-input::placeholder { color: var(--text3); }
 <!-- ══ PAGE 1: 框架工具 ══ -->
 <div class="page active" id="page-builder">
   <div class="notice">
-    <strong>萬用 Prompt 框架</strong>：選取各模組或自行填寫，底部即時組合完整 Prompt，可一鍵複製或帶入練習場測試。
+    <strong>萬用 Prompt 框架</strong>：選取各模組或自行填寫，底部即時組合完整 Prompt。點「複製」後可貼到 ChatGPT、Gemini 等任何 AI 工具使用，或點「→ 練習場」直接用 Claude 測試。
   </div>
 
   <div class="two-col">
@@ -750,6 +750,10 @@ textarea.main-input::placeholder { color: var(--text3); }
 
 <!-- ══ PAGE 2: 練習場 ══ -->
 <div class="page" id="page-playground">
+
+  <div class="notice" style="margin-bottom:16px">
+    <strong>練習場</strong>：直接串接 Claude API 測試 Prompt 效果，需要在右上角設定個人 API Key。沒有 Key 的話，請使用「框架工具」頁組合 Prompt 後複製，貼到 ChatGPT 或 Gemini 等工具使用。
+  </div>
 
   <!-- 快速框架選擇列 -->
   <div class="fw-strip">
