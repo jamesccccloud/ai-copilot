@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>行銷部 AI 副駕駛</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f11;
+  --bg2: #17171a;
+  --bg3: #1e1e23;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #e8e6e0;
+  --text2: #9b9890;
+  --text3: #5a5855;
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.12);
+  --teal: #34d399;
+  --teal-dim: rgba(52,211,153,0.1);
+  --amber: #fbbf24;
+  --amber-dim: rgba(251,191,36,0.1);
+  --coral: #fb7185;
+  --coral-dim: rgba(251,113,133,0.1);
+  --green: #86efac;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── NAV ── */
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  height: 56px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: rgba(15,15,17,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+}
+.nav-logo {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text2);
+  letter-spacing: .04em;
+}
+.nav-logo span { color: var(--purple); }
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+}
+.nav-tab {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text2);
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+  transition: all .15s;
+}
+.nav-tab:hover { color: var(--text); background: var(--bg3); }
+.nav-tab.active { color: var(--text); background: var(--bg3); border: 1px solid var(--border2); }
+.nav-key-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  background: none;
+  color: var(--text2);
+  font-family: inherit;
+  transition: all .15s;
+}
+.nav-key-btn:hover { color: var(--text); border-color: var(--purple); }
+.key-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--text3);
+  transition: background .2s;
+}
+.key-dot.set { background: var(--teal); }
+
+/* ── PAGES ── */
+.page { display: none; padding: 32px 28px; max-width: 960px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 16px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* ── FRAMEWORK BUILDER (page 1) ── */
+.framework-grid {
+  display: grid;
+  gap: 12px;
+}
+.fw-row {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.fw-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px 10px;
+}
+.fw-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 500;
+  flex-shrink: 0;
+}
+.fw-label { font-size: 13px; font-weight: 500; }
+.fw-sublabel { font-size: 12px; color: var(--text3); margin-left: auto; }
+.fw-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 16px 10px;
+}
+.pill {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all .15s;
+  user-select: none;
+  white-space: nowrap;
+}
+.fw-custom {
+  margin: 0 16px 14px;
+  width: calc(100% - 32px);
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--text);
+  font-family: inherit;
+  outline: none;
+  transition: border-color .15s;
+  resize: none;
+}
+.fw-custom:focus { border-color: var(--border2); }
+.fw-custom::placeholder { color: var(--text3); }
+
+/* pill colours per row */
+.pill-role   { background: rgba(167,139,250,.1);  border-color: rgba(167,139,250,.2);  color: #c4b5fd; }
+.pill-role.sel, .pill-role:hover   { background: rgba(167,139,250,.25); border-color: #a78bfa; color: #ede9fe; }
+.pill-task   { background: rgba(52,211,153,.08);  border-color: rgba(52,211,153,.18);  color: #6ee7b7; }
+.pill-task.sel, .pill-task:hover   { background: rgba(52,211,153,.2);  border-color: #34d399; color: #d1fae5; }
+.pill-ctx    { background: rgba(251,191,36,.08);  border-color: rgba(251,191,36,.18);  color: #fcd34d; }
+.pill-ctx.sel, .pill-ctx:hover     { background: rgba(251,191,36,.2);  border-color: #fbbf24; color: #fef3c7; }
+.pill-cons   { background: rgba(251,113,133,.08); border-color: rgba(251,113,133,.18); color: #fda4af; }
+.pill-cons.sel, .pill-cons:hover   { background: rgba(251,113,133,.2); border-color: #fb7185; color: #ffe4e6; }
+.pill-fmt    { background: rgba(134,239,172,.08); border-color: rgba(134,239,172,.18); color: #86efac; }
+.pill-fmt.sel, .pill-fmt:hover     { background: rgba(134,239,172,.2); border-color: #86efac; color: #dcfce7; }
+
+/* preview */
+.preview-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  position: sticky;
+  top: 72px;
+}
+.preview-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.preview-body {
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.8;
+  min-height: 180px;
+  font-family: 'DM Mono', monospace;
+  color: var(--text2);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.preview-body .tag-r { color: #c4b5fd; }
+.preview-body .tag-t { color: #6ee7b7; }
+.preview-body .tag-c { color: #fcd34d; }
+.preview-body .tag-n { color: #fda4af; }
+.preview-body .tag-f { color: #86efac; }
+.preview-empty { color: var(--text3); font-family: 'Noto Sans TC', sans-serif; font-size: 13px; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .two-col { grid-template-columns: 1fr; }
+  .preview-panel { position: static; }
+}
+
+/* ── PLAYGROUND (page 2) ── */
+.playground-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 700px) { .playground-layout { grid-template-columns: 1fr; } }
+
+.prompt-area {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.area-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text2);
+}
+textarea.main-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+  font-family: inherit;
+  outline: none;
+  resize: none;
+  min-height: 260px;
+}
+textarea.main-input::placeholder { color: var(--text3); }
+
+.area-footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.char-count { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: var(--purple);
+  color: #1a0a4a;
+  transition: all .15s;
+}
+.btn-primary:hover { background: #c4b5fd; }
+.btn-primary:active { transform: scale(.98); }
+.btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  background: none;
+  color: var(--text2);
+  transition: all .15s;
+}
+.btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,.25); }
+
+.response-area {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+}
+.response-body {
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text);
+  flex: 1;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-y: auto;
+  max-height: 500px;
+}
+.response-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  gap: 8px;
+  color: var(--text3);
+  font-size: 13px;
+}
+.response-footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ── FRAMEWORK STRIP on playground ── */
+.fw-strip {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.fw-strip-item label {
+  display: block;
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: 4px;
+}
+.fw-strip-item select {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 12px;
+  color: var(--text);
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+}
+@media (max-width: 700px) { .fw-strip { grid-template-columns: 1fr 1fr; } }
+
+/* ── LIBRARY (page 3) ── */
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.lib-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  cursor: pointer;
+  transition: border-color .15s;
+  position: relative;
+}
+.lib-card:hover { border-color: var(--border2); }
+.lib-card-title {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+.lib-card-preview {
+  font-size: 12px;
+  color: var(--text3);
+  line-height: 1.6;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.lib-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 10px;
+}
+.lib-tag {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: var(--bg3);
+  color: var(--text3);
+  border: 1px solid var(--border);
+}
+.lib-delete {
+  position: absolute;
+  top: 12px; right: 12px;
+  background: none;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1;
+  transition: color .15s;
+}
+.lib-delete:hover { color: var(--coral); }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text3);
+}
+.empty-icon { font-size: 32px; margin-bottom: 12px; opacity: .4; }
+.empty-title { font-size: 14px; color: var(--text2); margin-bottom: 6px; }
+.empty-sub { font-size: 13px; }
+
+.save-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.save-input {
+  flex: 1;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 13px;
+  color: var(--text);
+  font-family: inherit;
+  outline: none;
+}
+.save-input:focus { border-color: var(--border2); }
+.save-input::placeholder { color: var(--text3); }
+
+/* ── API KEY MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.7);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  width: 420px;
+  max-width: calc(100vw - 32px);
+}
+.modal-title { font-size: 16px; font-weight: 500; margin-bottom: 8px; }
+.modal-sub { font-size: 13px; color: var(--text2); margin-bottom: 20px; line-height: 1.6; }
+.modal-input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-family: 'DM Mono', monospace;
+  color: var(--text);
+  outline: none;
+  margin-bottom: 16px;
+}
+.modal-input:focus { border-color: var(--purple); }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; }
+.modal-warning {
+  font-size: 11px;
+  color: var(--amber);
+  background: var(--amber-dim);
+  border: 1px solid rgba(251,191,36,.2);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+/* ── LOADING SPINNER ── */
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(167,139,250,.3);
+  border-top-color: var(--purple);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── STREAMING CURSOR ── */
+.cursor {
+  display: inline-block;
+  width: 2px; height: 14px;
+  background: var(--purple);
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ── ITERATION HISTORY ── */
+.history-strip {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+}
+.hist-btn {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text3);
+  cursor: pointer;
+  font-family: 'DM Mono', monospace;
+  transition: all .15s;
+}
+.hist-btn:hover, .hist-btn.active { border-color: var(--purple); color: var(--purple); }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text);
+  transform: translateY(60px);
+  opacity: 0;
+  transition: all .2s;
+  z-index: 300;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── NOTICE BANNER ── */
+.notice {
+  font-size: 12px;
+  color: var(--text3);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+.notice strong { color: var(--text2); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">行銷部 <span>AI 副駕駛</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchPage('builder')">框架工具</button>
+    <button class="nav-tab" onclick="switchPage('playground')">練習場</button>
+    <button class="nav-tab" onclick="switchPage('library')">Prompt 圖書館</button>
+  </div>
+  <button class="nav-key-btn" onclick="openKeyModal()">
+    <div class="key-dot" id="keyDot"></div>
+    API Key
+  </button>
+</nav>
+
+<!-- ══ PAGE 1: 框架工具 ══ -->
+<div class="page active" id="page-builder">
+  <div class="notice">
+    <strong>萬用 Prompt 框架</strong>：選取各模組或自行填寫，底部即時組合完整 Prompt，可一鍵複製或帶入練習場測試。
+  </div>
+
+  <div class="two-col">
+    <div class="framework-grid">
+
+      <!-- 角色 -->
+      <div class="fw-row">
+        <div class="fw-header">
+          <div class="fw-num" style="background:rgba(167,139,250,.15);color:#c4b5fd">1</div>
+          <span class="fw-label" style="color:#c4b5fd">角色 Role</span>
+          <span class="fw-sublabel">AI 要扮演誰？</span>
+        </div>
+        <div class="fw-pills" id="pills-role">
+          <div class="pill pill-role" data-key="role" data-val="你是一位資深行銷文案專家">資深文案</div>
+          <div class="pill pill-role" data-key="role" data-val="你是一位 SEO 策略顧問">SEO 顧問</div>
+          <div class="pill pill-role" data-key="role" data-val="你是一位熟悉台灣市場的品牌行銷主管">品牌主管</div>
+          <div class="pill pill-role" data-key="role" data-val="你是一位專業的社群媒體經理">社群經理</div>
+          <div class="pill pill-role" data-key="role" data-val="你是一位數位廣告媒體採購專員">媒體採購</div>
+        </div>
+        <textarea class="fw-custom" id="custom-role" rows="2" placeholder="或自行輸入角色描述…"></textarea>
+      </div>
+
+      <!-- 任務 -->
+      <div class="fw-row">
+        <div class="fw-header">
+          <div class="fw-num" style="background:rgba(52,211,153,.1);color:#6ee7b7">2</div>
+          <span class="fw-label" style="color:#6ee7b7">任務 Task</span>
+          <span class="fw-sublabel">要 AI 做什麼？</span>
+        </div>
+        <div class="fw-pills" id="pills-task">
+          <div class="pill pill-task" data-key="task" data-val="撰寫一篇">撰寫文章</div>
+          <div class="pill pill-task" data-key="task" data-val="將以下技術文件改寫為一般受眾易懂的版本：">改寫技術文件</div>
+          <div class="pill pill-task" data-key="task" data-val="列出 5 個行銷創意，包含標題與說明：">列行銷創意</div>
+          <div class="pill pill-task" data-key="task" data-val="分析以下內容並提出 3 個行動建議：">分析＋建議</div>
+          <div class="pill pill-task" data-key="task" data-val="設計一份針對不同受眾的溝通訊息策略：">訊息策略</div>
+        </div>
+        <textarea class="fw-custom" id="custom-task" rows="2" placeholder="或自行描述任務…"></textarea>
+      </div>
+
+      <!-- 背景 -->
+      <div class="fw-row">
+        <div class="fw-header">
+          <div class="fw-num" style="background:rgba(251,191,36,.1);color:#fcd34d">3</div>
+          <span class="fw-label" style="color:#fcd34d">背景 Context</span>
+          <span class="fw-sublabel">給 AI 的資訊</span>
+        </div>
+        <div class="fw-pills" id="pills-ctx">
+          <div class="pill pill-ctx" data-key="ctx" data-val="我們是 B2B SaaS 公司，目標客群是台灣中小企業 HR 主管">B2B SaaS</div>
+          <div class="pill pill-ctx" data-key="ctx" data-val="產品剛推出新功能，本週需要多管道發布">新功能上線</div>
+          <div class="pill pill-ctx" data-key="ctx" data-val="受眾對 AI 工具不熟悉，需要用淺顯語言說明">非技術受眾</div>
+          <div class="pill pill-ctx" data-key="ctx" data-val="內容將發布在 LinkedIn，目標受眾為台灣職場工作者">LinkedIn</div>
+          <div class="pill pill-ctx" data-key="ctx" data-val="這是電子報內容，訂閱者約 5,000 人，偏好實用建議">電子報</div>
+        </div>
+        <textarea class="fw-custom" id="custom-ctx" rows="2" placeholder="貼上你的背景資訊…"></textarea>
+      </div>
+
+      <!-- 限制 -->
+      <div class="fw-row">
+        <div class="fw-header">
+          <div class="fw-num" style="background:rgba(251,113,133,.1);color:#fda4af">4</div>
+          <span class="fw-label" style="color:#fda4af">限制 Constraint</span>
+          <span class="fw-sublabel">邊界與禁忌</span>
+        </div>
+        <div class="fw-pills" id="pills-cons">
+          <div class="pill pill-cons" data-key="cons" data-val="語氣專業但親切，避免過度正式">專業親切</div>
+          <div class="pill pill-cons" data-key="cons" data-val="禁止使用行銷術語和陳腔濫調">禁用術語</div>
+          <div class="pill pill-cons" data-key="cons" data-val="全文不超過 300 字">300 字內</div>
+          <div class="pill pill-cons" data-key="cons" data-val="使用繁體中文，避免大陸用語">繁體中文</div>
+          <div class="pill pill-cons" data-key="cons" data-val="每個重點不超過一句話，精簡扼要">精簡扼要</div>
+        </div>
+        <textarea class="fw-custom" id="custom-cons" rows="2" placeholder="加入你的限制條件…"></textarea>
+      </div>
+
+      <!-- 格式 -->
+      <div class="fw-row">
+        <div class="fw-header">
+          <div class="fw-num" style="background:rgba(134,239,172,.1);color:#86efac">5</div>
+          <span class="fw-label" style="color:#86efac">格式 Output</span>
+          <span class="fw-sublabel">輸出長什麼樣？</span>
+        </div>
+        <div class="fw-pills" id="pills-fmt">
+          <div class="pill pill-fmt" data-key="fmt" data-val="請以條列式輸出，每點加上粗體標題">條列式</div>
+          <div class="pill pill-fmt" data-key="fmt" data-val="請以段落文章形式輸出，自然流暢">段落文章</div>
+          <div class="pill pill-fmt" data-key="fmt" data-val="請用表格整理，欄位為：受眾 / 訊息重點 / 建議管道">表格</div>
+          <div class="pill pill-fmt" data-key="fmt" data-val="請先給結論，再補充說明與例子">結論優先</div>
+          <div class="pill pill-fmt" data-key="fmt" data-val="請輸出 3 個不同風格的版本供選擇">3 版本</div>
+        </div>
+        <textarea class="fw-custom" id="custom-fmt" rows="2" placeholder="描述你想要的格式…"></textarea>
+      </div>
+
+    </div>
+
+    <!-- 預覽欄 -->
+    <div>
+      <div class="preview-panel">
+        <div class="preview-header">
+          <span class="section-title" style="margin:0">組合預覽</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn-ghost" onclick="copyBuilderPrompt()">複製</button>
+            <button class="btn-ghost" onclick="sendToPlayground()">→ 練習場</button>
+          </div>
+        </div>
+        <div class="preview-body" id="builderPreview">
+          <span class="preview-empty">選取左側模組，Prompt 會即時出現在這裡。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE 2: 練習場 ══ -->
+<div class="page" id="page-playground">
+
+  <!-- 快速框架選擇列 -->
+  <div class="fw-strip">
+    <div class="fw-strip-item">
+      <label style="color:#c4b5fd">角色</label>
+      <select id="pg-role" onchange="buildPgPrompt()">
+        <option value="">（不指定）</option>
+        <option value="你是一位資深行銷文案專家，">文案專家</option>
+        <option value="你是一位 SEO 策略顧問，">SEO 顧問</option>
+        <option value="你是一位品牌行銷主管，">品牌主管</option>
+        <option value="你是一位社群媒體經理，">社群經理</option>
+      </select>
+    </div>
+    <div class="fw-strip-item">
+      <label style="color:#fcd34d">背景</label>
+      <select id="pg-ctx" onchange="buildPgPrompt()">
+        <option value="">（不指定）</option>
+        <option value="背景：B2B SaaS，目標 HR 主管。">B2B SaaS</option>
+        <option value="背景：新功能上線，本週多管道發布。">新功能</option>
+        <option value="背景：受眾為非技術人員。">非技術受眾</option>
+        <option value="背景：LinkedIn 台灣職場受眾。">LinkedIn</option>
+      </select>
+    </div>
+    <div class="fw-strip-item">
+      <label style="color:#fda4af">限制</label>
+      <select id="pg-cons" onchange="buildPgPrompt()">
+        <option value="">（不指定）</option>
+        <option value="語氣專業親切。">專業親切</option>
+        <option value="300 字以內。">300 字內</option>
+        <option value="繁體中文，避免大陸用語。">繁體中文</option>
+        <option value="禁用行銷術語。">禁用術語</option>
+      </select>
+    </div>
+    <div class="fw-strip-item">
+      <label style="color:#86efac">格式</label>
+      <select id="pg-fmt" onchange="buildPgPrompt()">
+        <option value="">（不指定）</option>
+        <option value="請以條列式輸出。">條列式</option>
+        <option value="請以段落文章輸出。">段落</option>
+        <option value="請先結論再說明。">結論優先</option>
+        <option value="請輸出 3 個版本。">3 版本</option>
+      </select>
+    </div>
+    <div class="fw-strip-item" style="display:flex;align-items:flex-end">
+      <button class="btn-ghost" style="width:100%;justify-content:center" onclick="clearPgSelectors()">清除</button>
+    </div>
+  </div>
+
+  <div class="playground-layout">
+    <!-- 輸入側 -->
+    <div>
+      <div class="prompt-area">
+        <div class="area-header">
+          <span>你的 Prompt</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span style="font-size:11px;color:var(--text3)">第 <span id="iterCount">1</span> 次</span>
+          </div>
+        </div>
+        <textarea class="main-input" id="pgInput" placeholder="輸入你的任務描述…&#10;&#10;框架前置詞會自動帶入上方選擇。&#10;你也可以直接貼入完整的 Prompt。" oninput="updateCharCount()"></textarea>
+        <div class="area-footer">
+          <span class="char-count" id="charCount">0 字</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn-ghost" onclick="clearPlayground()">清除</button>
+            <button class="btn-primary" id="sendBtn" onclick="sendPrompt()">
+              <span id="sendLabel">送出</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 調整提示 -->
+      <div style="margin-top:12px">
+        <div class="section-title">迭代調整建議</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <button class="hist-btn" onclick="appendAdjust('請讓語氣更活潑一些')">更活潑</button>
+          <button class="hist-btn" onclick="appendAdjust('請縮短到 150 字以內')">更精簡</button>
+          <button class="hist-btn" onclick="appendAdjust('請加入具體數據或例子')">加例子</button>
+          <button class="hist-btn" onclick="appendAdjust('請調整為適合 Instagram 的版本')">改 IG 版</button>
+          <button class="hist-btn" onclick="appendAdjust('請改寫為適合老闆報告的語氣')">老闆版</button>
+          <button class="hist-btn" onclick="appendAdjust('請再提供 2 個替代版本')">多版本</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 回應側 -->
+    <div>
+      <div class="response-area">
+        <div class="area-header">
+          <span>AI 回應</span>
+          <div id="responseActions" style="display:none;gap:6px;display:none">
+            <button class="btn-ghost" onclick="copyResponse()">複製</button>
+            <button class="btn-ghost" onclick="saveToLibrary()">存入圖書館</button>
+          </div>
+        </div>
+        <div class="response-body" id="responseBody">
+          <div class="response-empty">
+            <div style="font-size:28px;opacity:.3">◎</div>
+            <div style="color:var(--text2);margin-top:8px">送出 Prompt 後，回應會出現在這裡</div>
+            <div style="font-size:12px;margin-top:4px">建議至少迭代 3 次調整</div>
+          </div>
+        </div>
+        <div id="responseFooter" style="display:none" class="response-footer">
+          <span class="char-count" id="respCharCount"></span>
+          <div style="display:flex;gap:8px">
+            <button class="btn-ghost" onclick="copyResponse()">複製</button>
+            <button class="btn-ghost" onclick="saveToLibrary()">存入圖書館 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 歷史記錄 -->
+      <div id="historyWrap" style="display:none;margin-top:12px">
+        <div class="section-title">這次的迭代記錄</div>
+        <div class="history-strip" id="historyStrip" style="padding:0;border:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE 3: 圖書館 ══ -->
+<div class="page" id="page-library">
+  <div class="notice">
+    在練習場按「存入圖書館」可儲存有效的 Prompt。Prompt 存在你的瀏覽器，關閉分頁不會消失。可匯出 JSON 與同事共用。
+  </div>
+
+  <div class="save-bar">
+    <input class="save-input" id="exportNameInput" placeholder="為本次匯出命名（選填）…">
+    <button class="btn-ghost" onclick="exportLibrary()">匯出 JSON</button>
+    <button class="btn-ghost" onclick="document.getElementById('importFile').click()">匯入 JSON</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importLibrary(event)">
+  </div>
+
+  <div id="libraryGrid" class="library-grid"></div>
+</div>
+
+<!-- ══ API KEY MODAL ══ -->
+<div class="modal-overlay" id="keyModal">
+  <div class="modal">
+    <div class="modal-title">設定 Anthropic API Key</div>
+    <div class="modal-sub">Key 只存在你自己的瀏覽器（localStorage），不會上傳至任何伺服器。每個人使用自己的 Key，費用各自負擔。</div>
+    <div class="modal-warning">⚠ 請勿將此網站的 URL 分享給公司以外的人，以免他人使用你的 Key。</div>
+    <input class="modal-input" type="password" id="keyInput" placeholder="sk-ant-api03-…">
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeKeyModal()">取消</button>
+      <button class="btn-ghost" style="color:var(--coral);border-color:var(--coral)" onclick="clearKey()">清除 Key</button>
+      <button class="btn-primary" onclick="saveKey()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const state = { role:'', task:'', ctx:'', cons:'', fmt:'' };
+let pgPrefix = '';
+let iterations = [];
+let currentResponse = '';
+let iterCount = 0;
+
+// ── KEY MANAGEMENT ──
+function openKeyModal() {
+  const k = localStorage.getItem('anthro_key') || '';
+  document.getElementById('keyInput').value = k;
+  document.getElementById('keyModal').classList.add('open');
+}
+function closeKeyModal() { document.getElementById('keyModal').classList.remove('open'); }
+function saveKey() {
+  const v = document.getElementById('keyInput').value.trim();
+  if (v) { localStorage.setItem('anthro_key', v); updateKeyDot(); showToast('API Key 已儲存'); }
+  closeKeyModal();
+}
+function clearKey() {
+  localStorage.removeItem('anthro_key');
+  document.getElementById('keyInput').value = '';
+  updateKeyDot();
+  showToast('已清除 Key');
+  closeKeyModal();
+}
+function updateKeyDot() {
+  const dot = document.getElementById('keyDot');
+  dot.classList.toggle('set', !!localStorage.getItem('anthro_key'));
+}
+updateKeyDot();
+
+// ── PAGE NAV ──
+function switchPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const idx = ['builder','playground','library'].indexOf(id);
+  if (tabs[idx]) tabs[idx].classList.add('active');
+  if (id === 'library') renderLibrary();
+}
+
+// ── FRAMEWORK BUILDER ──
+document.querySelectorAll('.pill').forEach(p => {
+  p.addEventListener('click', () => {
+    const key = p.dataset.key;
+    const already = p.classList.contains('sel');
+    document.querySelectorAll(`.pill-${key}`).forEach(x => x.classList.remove('sel'));
+    document.getElementById('custom-' + key).value = '';
+    if (!already) { p.classList.add('sel'); state[key] = p.dataset.val; }
+    else { state[key] = ''; }
+    renderBuilderPreview();
+  });
+});
+['role','task','ctx','cons','fmt'].forEach(k => {
+  const el = document.getElementById('custom-' + k);
+  el.addEventListener('input', e => {
+    state[k] = e.target.value;
+    document.querySelectorAll('.pill-' + k).forEach(x => x.classList.remove('sel'));
+    renderBuilderPreview();
+  });
+});
+
+function renderBuilderPreview() {
+  const box = document.getElementById('builderPreview');
+  const parts = [];
+  if (state.role) parts.push(`<span class="tag-r">[角色] ${esc(state.role)}</span>`);
+  if (state.task) parts.push(`<span class="tag-t">[任務] ${esc(state.task)}</span>`);
+  if (state.ctx)  parts.push(`<span class="tag-c">[背景] ${esc(state.ctx)}</span>`);
+  if (state.cons) parts.push(`<span class="tag-n">[限制] ${esc(state.cons)}</span>`);
+  if (state.fmt)  parts.push(`<span class="tag-f">[格式] ${esc(state.fmt)}</span>`);
+  if (!parts.length) {
+    box.innerHTML = '<span class="preview-empty">選取左側模組，Prompt 會即時出現在這裡。</span>';
+  } else {
+    box.innerHTML = parts.join('\n\n');
+  }
+}
+
+function getBuilderText() {
+  const parts = [];
+  if (state.role) parts.push(state.role);
+  if (state.task) parts.push(state.task);
+  if (state.ctx)  parts.push(state.ctx);
+  if (state.cons) parts.push(state.cons);
+  if (state.fmt)  parts.push(state.fmt);
+  return parts.join('\n\n');
+}
+
+function copyBuilderPrompt() {
+  const t = getBuilderText();
+  if (!t) return;
+  navigator.clipboard.writeText(t).then(() => showToast('已複製！'));
+}
+
+function sendToPlayground() {
+  const t = getBuilderText();
+  if (!t) return;
+  document.getElementById('pgInput').value = t;
+  updateCharCount();
+  switchPage('playground');
+}
+
+// ── PLAYGROUND ──
+function buildPgPrompt() {
+  const role = document.getElementById('pg-role').value;
+  const ctx  = document.getElementById('pg-ctx').value;
+  const cons = document.getElementById('pg-cons').value;
+  const fmt  = document.getElementById('pg-fmt').value;
+  pgPrefix = [role, ctx, cons, fmt].filter(Boolean).join(' ');
+}
+
+function clearPgSelectors() {
+  ['pg-role','pg-ctx','pg-cons','pg-fmt'].forEach(id => document.getElementById(id).value = '');
+  pgPrefix = '';
+}
+
+function updateCharCount() {
+  const v = document.getElementById('pgInput').value;
+  document.getElementById('charCount').textContent = v.length + ' 字';
+}
+
+function clearPlayground() {
+  document.getElementById('pgInput').value = '';
+  updateCharCount();
+  document.getElementById('responseBody').innerHTML = `<div class="response-empty"><div style="font-size:28px;opacity:.3">◎</div><div style="color:var(--text2);margin-top:8px">送出 Prompt 後，回應會出現在這裡</div><div style="font-size:12px;margin-top:4px">建議至少迭代 3 次調整</div></div>`;
+  document.getElementById('responseFooter').style.display = 'none';
+  document.getElementById('historyWrap').style.display = 'none';
+  document.getElementById('historyStrip').innerHTML = '';
+  iterations = [];
+  iterCount = 0;
+  document.getElementById('iterCount').textContent = '1';
+  currentResponse = '';
+}
+
+function appendAdjust(text) {
+  const ta = document.getElementById('pgInput');
+  const cur = ta.value.trim();
+  ta.value = cur ? cur + '\n\n' + text : text;
+  updateCharCount();
+  ta.focus();
+}
+
+async function sendPrompt() {
+  const key = localStorage.getItem('anthro_key');
+  if (!key) { openKeyModal(); return; }
+
+  const userText = document.getElementById('pgInput').value.trim();
+  if (!userText) return;
+
+  const fullPrompt = pgPrefix ? pgPrefix + '\n\n' + userText : userText;
+
+  iterCount++;
+  document.getElementById('iterCount').textContent = iterCount;
+
+  const btn = document.getElementById('sendBtn');
+  const label = document.getElementById('sendLabel');
+  btn.disabled = true;
+  label.innerHTML = '<span class="spinner"></span>';
+
+  const body = document.getElementById('responseBody');
+  body.innerHTML = '';
+  document.getElementById('responseFooter').style.display = 'none';
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-5',
+        max_tokens: 1500,
+        stream: true,
+        messages: [{ role: 'user', content: fullPrompt }]
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error?.message || `HTTP ${resp.status}`);
+    }
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let text = '';
+    body.innerHTML = '<span class="cursor"></span>';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value);
+      const lines = chunk.split('\n');
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const data = line.slice(6);
+        if (data === '[DONE]') continue;
+        try {
+          const j = JSON.parse(data);
+          if (j.type === 'content_block_delta' && j.delta?.text) {
+            text += j.delta.text;
+            body.innerHTML = esc(text) + '<span class="cursor"></span>';
+            body.scrollTop = body.scrollHeight;
+          }
+        } catch {}
+      }
+    }
+
+    body.innerHTML = esc(text);
+    currentResponse = text;
+
+    iterations.push({ prompt: fullPrompt, response: text, n: iterCount });
+    renderHistory();
+
+    const footer = document.getElementById('responseFooter');
+    footer.style.display = 'flex';
+    document.getElementById('respCharCount').textContent = text.length + ' 字';
+
+  } catch(e) {
+    body.innerHTML = `<span style="color:var(--coral)">錯誤：${esc(e.message)}\n\n請確認 API Key 是否正確，或檢查網路連線。</span>`;
+  }
+
+  btn.disabled = false;
+  label.textContent = '送出';
+}
+
+function renderHistory() {
+  const strip = document.getElementById('historyStrip');
+  const wrap = document.getElementById('historyWrap');
+  if (iterations.length < 2) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  strip.innerHTML = iterations.map((it, i) =>
+    `<button class="hist-btn ${i === iterations.length-1 ? 'active':''}" onclick="viewIter(${i})">第 ${it.n} 次</button>`
+  ).join('');
+}
+
+function viewIter(i) {
+  const it = iterations[i];
+  document.getElementById('pgInput').value = it.prompt;
+  updateCharCount();
+  document.getElementById('responseBody').innerHTML = esc(it.response);
+  document.getElementById('responseFooter').style.display = 'flex';
+  document.getElementById('respCharCount').textContent = it.response.length + ' 字';
+  document.querySelectorAll('.hist-btn').forEach((b,j) => b.classList.toggle('active', j===i));
+}
+
+function copyResponse() {
+  if (!currentResponse) return;
+  navigator.clipboard.writeText(currentResponse).then(() => showToast('已複製回應'));
+}
+
+// ── LIBRARY ──
+function getLibrary() {
+  try { return JSON.parse(localStorage.getItem('prompt_library') || '[]'); } catch { return []; }
+}
+function saveLibrary(lib) {
+  localStorage.setItem('prompt_library', JSON.stringify(lib));
+}
+
+function saveToLibrary() {
+  const prompt = document.getElementById('pgInput').value.trim();
+  if (!prompt || !currentResponse) { showToast('請先送出 Prompt 並取得回應'); return; }
+  const name = prompt.slice(0, 40) + (prompt.length > 40 ? '…' : '');
+  const lib = getLibrary();
+  lib.unshift({ id: Date.now(), name, prompt, response: currentResponse, date: new Date().toLocaleDateString('zh-TW') });
+  saveLibrary(lib);
+  showToast('已存入圖書館！');
+}
+
+function renderLibrary() {
+  const lib = getLibrary();
+  const grid = document.getElementById('libraryGrid');
+  if (!lib.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">◎</div><div class="empty-title">圖書館還是空的</div><div class="empty-sub">在練習場送出 Prompt 後，按「存入圖書館」即可儲存</div></div>`;
+    return;
+  }
+  grid.innerHTML = lib.map(item => `
+    <div class="lib-card" onclick="loadPrompt(${item.id})">
+      <button class="lib-delete" onclick="event.stopPropagation();deletePrompt(${item.id})">×</button>
+      <div class="lib-card-title">${esc(item.name)}</div>
+      <div class="lib-card-preview">${esc(item.prompt)}</div>
+      <div class="lib-card-tags">
+        <span class="lib-tag">${item.date}</span>
+        <span class="lib-tag">${item.response.length} 字回應</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadPrompt(id) {
+  const lib = getLibrary();
+  const item = lib.find(x => x.id === id);
+  if (!item) return;
+  document.getElementById('pgInput').value = item.prompt;
+  updateCharCount();
+  currentResponse = item.response;
+  document.getElementById('responseBody').innerHTML = esc(item.response);
+  document.getElementById('responseFooter').style.display = 'flex';
+  document.getElementById('respCharCount').textContent = item.response.length + ' 字';
+  switchPage('playground');
+  showToast('已載入至練習場');
+}
+
+function deletePrompt(id) {
+  const lib = getLibrary().filter(x => x.id !== id);
+  saveLibrary(lib);
+  renderLibrary();
+}
+
+function exportLibrary() {
+  const lib = getLibrary();
+  if (!lib.length) { showToast('圖書館是空的'); return; }
+  const name = document.getElementById('exportNameInput').value.trim() || '行銷部Prompt圖書館';
+  const blob = new Blob([JSON.stringify(lib, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name + '.json';
+  a.click();
+}
+
+function importLibrary(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) throw new Error('格式錯誤');
+      const lib = getLibrary();
+      const merged = [...data.filter(x => x.id && x.prompt), ...lib];
+      const seen = new Set();
+      const deduped = merged.filter(x => { if (seen.has(x.id)) return false; seen.add(x.id); return true; });
+      saveLibrary(deduped);
+      renderLibrary();
+      showToast(`已匯入 ${data.length} 筆 Prompt`);
+    } catch { showToast('匯入失敗：請確認檔案格式'); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ── UTILS ──
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+document.getElementById('keyModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('keyModal')) closeKeyModal();
+});
+</script>
+</body>
+</html>
